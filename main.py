@@ -1,20 +1,38 @@
-"""The Funniest One-Line Excuse for Forgetting a Birthday: one line, at most 200 characters.
+"""Birthday excuse entry.
 
-A human, specific excuse: the 3 a.m. memory, the dream purchase, and blaming the store for the missing receipt escalate in one breath.
+The joke escalates in three beats: a 3 a.m. memory, a perfect gift
+bought inside a dream, and outrage at the imaginary store for never
+sending a receipt. It sounds like a real person confessing, which is
+what the brief rewards after the laugh itself.
 """
 
-import os
+from pathlib import Path
 
-ENTRY = 'Sorry, I remembered your birthday at 3 a.m., bought you the perfect gift in a dream, and woke up furious at the store for not emailing me a receipt.'
+EXCUSE_PARTS = [
+    "Sorry, I remembered your birthday at 3 a.m.,",
+    "bought you the perfect gift in a dream,",
+    "and woke up furious at the store",
+    "for not emailing me a receipt.",
+]
+LIMIT = 200
 
 
-def main() -> None:
-    assert 1 <= len(ENTRY) <= 200, len(ENTRY)
-    assert "\n" not in ENTRY
-    os.makedirs("/output", exist_ok=True)
-    with open("/output/entry.txt", "w", encoding="utf-8") as fh:
-        fh.write(ENTRY)
+def build_line() -> str:
+    line = " ".join(EXCUSE_PARTS)
+    if not 1 <= len(line) <= LIMIT:
+        raise ValueError(f"excuse is {len(line)} characters, limit {LIMIT}")
+    if "\n" in line:
+        raise ValueError("excuse must stay on one line")
+    if "birthday" not in line:
+        raise ValueError("excuse must mention the birthday it forgot")
+    return line
+
+
+def emit() -> None:
+    target = Path("/output/entry.txt")
+    target.parent.mkdir(parents=True, exist_ok=True)
+    target.write_text(build_line(), encoding="utf-8")
 
 
 if __name__ == "__main__":
-    main()
+    emit()
